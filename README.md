@@ -1,36 +1,48 @@
-# Exam Sprint Pro · 期末高分冲刺
+# Exam Sprint Pro 2.0
 
-把历年试卷、现行考纲和课堂资料整理成一份可以独立使用的 Markdown 复习讲义。适合期末复习、专题训练和考前限时模拟。
+把历年试卷、考纲、教材和课堂资料整理成一份能独立使用的 Markdown 冲刺讲义。适合期末复习、专题训练和限时模拟。默认目标为 90 分以上，可按实际满分和目标调整。
 
-## 安装
+[下载 2.0.0 安装包](https://github.com/Sylvia66508/exam-sprint-pro/releases/download/v2.0.0/exam-sprint-pro.zip) · [线性代数样例](tests/guide.md) · [样例输入](tests/input.md)
 
-下载仓库 ZIP 并解压，将包含 `SKILL.md` 的内层 `exam-sprint-pro` 文件夹完整复制到 Codex 用户技能目录。
+## 安装与升级
 
-- Windows 默认位置为 `%USERPROFILE%\.codex\skills\exam-sprint-pro`
-- macOS / Linux 默认位置为 `~/.codex/skills/exam-sprint-pro`
+解压后将完整的 `exam-sprint-pro` 文件夹放入 Codex 用户技能目录。使用仓库源码 ZIP 时只复制内层同名文件夹。已有定制版请先备份。
 
-如已自定义 `CODEX_HOME`，使用其中的 `skills` 目录。打开新会话，选择或输入 `$exam-sprint-pro`。
+- Windows 默认位置为 `%USERPROFILE%\.codex\skills\exam-sprint-pro\SKILL.md`
+- macOS / Linux 默认位置为 `~/.codex/skills/exam-sprint-pro/SKILL.md`
+
+路径自定义时使用 `CODEX_HOME` 下的 `skills`。新会话中输入 `$exam-sprint-pro`。统计和文档检查使用 Python 3.10+ 标准库。精确数学验算及仓库回归测试另需 SymPy，可在当前 Python 环境运行 `python -m pip install sympy`。
 
 ## 调用示例
 
-附上课程材料后发送以下提示。
+上传课程资料后发送：
 
 ```text
 $exam-sprint-pro
 请根据附件制作线性代数期末冲刺资料，目标 90/100。
-还有 7 天，每天可复习 2 小时。2025 年 A 卷我没做过，请留作终测。
-本学期范围以教学大纲为准。请在文末集中给出训练题答案。
+还有 7 天，每天 2 小时。我不熟悉特征向量，请从先修知识讲起。
+以本学期大纲为准，2025 年 A 卷没做过，留作终测。
 ```
 
-## 你会得到什么
+## 2.0 更新
 
-- 逐题分析与跨卷统计，区分题数、出现卷数和已知分值，标注出处及缺失数据。
-- 按优先级组织的讲义、例题、答卷步骤、易错点和检验方法。
-- 分层练习、限时混测、模拟卷、集中详解及自评方法。
-- 可自行执行的复习路线、考场时间安排和速记清单。
+- 按可比卷统计覆盖率、题数和已知分值。副本使用统一编号，缺分和旧纲单列。无真题时不编造考频。
+- 对照教材与课件定位题目，追踪设问、条件和知识组合变化，区分明确引用与结构相似。
+- 综合分值、成本、迁移价值和个人基础安排顺序，提供时间减半方案。
+- 补充先修知识与规范答卷，练习包括反向设问、边界反例或跨模块组合。
+- 提供适合 Obsidian 的 12 章模板、集中答案、最后一小时安排和短时复测。
+- 增加四个核验脚本及程序题运行流程。输入格式和边界见[核验说明](exam-sprint-pro/references/verification.md)。
 
-没有真题时可按考纲制作暂定版，不推断真实考频。没有官方评分细则时仅提供估计。目标分用于安排复习，不保证考试成绩。
+## 复现检查
 
-## 验证范围
+在仓库根目录执行：
 
-已用虚构的二阶矩阵专题试卷测试去重、缺失分值、预留终测和题答对应。扫描件和大批量真实课件的效果仍需结合具体材料核对。
+```sh
+python -B -m unittest discover -s tests -v
+python -B exam-sprint-pro/scripts/exam_statistics.py tests/papers.json
+python -B exam-sprint-pro/scripts/math_verify.py tests/math.json
+python -B exam-sprint-pro/scripts/document_check.py tests/guide.md
+python -B exam-sprint-pro/scripts/coverage_check.py tests/guide.md tests/scope.json
+```
+
+测试材料全部虚构。脚本校验结构化输入，不能自动确认原件真伪、OCR 准确度、证明逻辑或所有公式的渲染效果。数学检查覆盖数值方阵行列式、逆矩阵与指定类型的多项式实根。资料中的评分估算和学习安排不保证考试成绩。

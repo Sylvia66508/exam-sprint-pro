@@ -1,4 +1,4 @@
 interface:
-  display_name: "Exam Sprint Pro 2.0 · 期末高分冲刺"
-  short_description: "分析历年真题与考纲，生成含讲义、模拟卷和详解的期末冲刺资料"
-  default_prompt: "请用 $exam-sprint-pro 根据我上传的真题和课程资料，生成一份可独立自学的 Markdown 高分冲刺资料。"
+  display_name: "Exam Sprint Pro 2.1 · PDF 期末冲刺"
+  short_description: "分析真题并生成考点分析与习题答案两份 PDF"
+  default_prompt: "请用 $exam-sprint-pro 根据我上传的真题和课程资料，生成总结性考点分析 PDF 与习题答案 PDF。"

@@ -1,6 +1,6 @@
 # Exam Sprint Pro 2.1
 
-把历年试卷、考纲、教材和课堂资料整理成两份可以打印和独立使用的 PDF。第一份总结考点与命题证据，第二份提供习题、模拟卷和统一答案。默认目标为 90 分以上，可按实际满分和目标调整。
+把历年试卷、考纲、教材和课堂资料整理成三份可以打印和独立使用的 PDF。第一份总结考点与命题证据，第二份只放习题，第三份只放答案。默认目标为 90 分以上，可按实际满分和目标调整。
 
 [下载 2.0.0 安装包](https://github.com/Sylvia66508/exam-sprint-pro/releases/download/v2.0.0/exam-sprint-pro.zip) · [线性代数样例](tests/guide.md) · [样例输入](tests/input.md)
 
@@ -32,7 +32,7 @@ $exam-sprint-pro
 - 补充先修知识与规范答卷，练习包括反向设问、边界反例或跨模块组合。
 - 提供适合 Obsidian 的 12 章模板、集中答案、最后一小时安排和短时复测。
 - 增加四个核验脚本及程序题运行流程。输入格式和边界见[核验说明](exam-sprint-pro/references/verification.md)。
-- 默认双 PDF 交付，分别为 `课程-考点分析.pdf` 和 `课程-习题与答案.pdf`。大 Markdown 只作为内部中间稿。
+- 默认三 PDF 交付，分别为 `课程-考点分析.pdf`、`课程-习题册.pdf` 和 `课程-答案册.pdf`。大 Markdown 只作为内部中间稿。
 - 内置 CJK 字体嵌入、PDF 文字提取校验和 PDF 分页检查流程。
 
 ## 复现检查

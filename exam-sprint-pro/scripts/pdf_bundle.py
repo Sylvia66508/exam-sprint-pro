@@ -1,8 +1,8 @@
-"""Create and validate the two-file Exam Sprint PDF deliverable.
+"""Create and validate the three-file Exam Sprint PDF deliverable.
 
 Usage: python scripts/pdf_bundle.py content.json output_dir
-The JSON has course, analysis (list of paragraphs), and exercises (list of paragraphs).
-The script embeds a CJK font and checks that both PDFs contain their required text.
+The JSON has course, analysis, exercises, and answers (lists of paragraphs).
+The script embeds a CJK font and checks that the exercise and answer PDFs stay separate.
 """
 import json
 import sys
@@ -66,12 +66,19 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     course = data.get("course", "课程")
     analysis = out / f"{course}-考点分析.pdf"
-    exercises = out / f"{course}-习题与答案.pdf"
+    exercises = out / f"{course}-习题册.pdf"
+    answers = out / f"{course}-答案册.pdf"
     build(analysis, f"{course}｜总结性考点分析", data["analysis"])
-    build(exercises, f"{course}｜习题、模拟卷与答案", data["exercises"])
+    build(exercises, f"{course}｜习题册", data["exercises"])
+    build(answers, f"{course}｜答案册与自评", data["answers"])
     a = validate(analysis, data.get("analysis_required", [course]))
     e = validate(exercises, data.get("exercise_required", [course]))
-    print(json.dumps({"analysis": {"path": str(analysis), "pages": a[0], "characters": a[1]}, "exercises": {"path": str(exercises), "pages": e[0], "characters": e[1]}}, ensure_ascii=False, indent=2))
+    r = validate(answers, data.get("answer_required", [course]))
+    exercise_text = "\n".join((page.extract_text() or "") for page in PdfReader(str(exercises)).pages)
+    for phrase in data.get("exercise_forbidden", []):
+        if phrase in exercise_text:
+            raise ValueError(f"{exercises}: answer leaked into exercise PDF: {phrase!r}")
+    print(json.dumps({"analysis": {"path": str(analysis), "pages": a[0], "characters": a[1]}, "exercises": {"path": str(exercises), "pages": e[0], "characters": e[1]}, "answers": {"path": str(answers), "pages": r[0], "characters": r[1]}}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

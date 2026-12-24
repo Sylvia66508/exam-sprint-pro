@@ -21,6 +21,7 @@ from pypdf import PdfReader
 
 def font_path():
     candidates = [
+        Path("C:/Windows/Fonts/Deng.ttf"),
         Path("C:/Windows/Fonts/msyh.ttf"),
         Path("C:/Windows/Fonts/simhei.ttf"),
         Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
@@ -35,12 +36,9 @@ def font_path():
 def page_frame(canvas, doc):
     canvas.saveState()
     width, height = A4
+    canvas.drawRightString(width-16*mm, 9*mm, f"第 {doc.page} 页")
     canvas.setStrokeColorRGB(0.15, 0.15, 0.15)
     canvas.setLineWidth(0.45)
-    canvas.line(16*mm, height-12*mm, width-16*mm, height-12*mm)
-    canvas.setFont("ExamCJK", 8)
-    canvas.drawString(16*mm, height-9*mm, "Exam Sprint Pro · 期末冲刺")
-    canvas.drawRightString(width-16*mm, 9*mm, f"第 {doc.page} 页")
     canvas.line(16*mm, 12*mm, width-16*mm, 12*mm)
     canvas.restoreState()
 

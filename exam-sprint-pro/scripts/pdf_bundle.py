@@ -5,6 +5,7 @@ The JSON has course, analysis, exercises, and answers (lists of paragraphs).
 The script embeds a CJK font and checks that the exercise and answer PDFs stay separate.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,8 +69,9 @@ def build(path, title, blocks, kind="report", course="课程"):
         else:
             style = question if kind == "exercise" else answer if kind == "answer" else body
             story.append(Paragraph(text, style))
-            if kind == "exercise" and not text.startswith("终测"):
-                story.append(Spacer(1, 13))
+            if kind == "exercise" and re.match(r"^(?:Q|M|H|T|C)\d+", text):
+                height = 52 if any(word in text for word in ("证明", "求逆", "综合", "解答")) else 35
+                story.append(Spacer(1, height*mm))
     doc = SimpleDocTemplate(str(path), pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=18*mm, bottomMargin=17*mm, title=title, author="Exam Sprint Pro")
     doc.build(story, onFirstPage=page_frame, onLaterPages=page_frame)
 

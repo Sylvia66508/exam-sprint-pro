@@ -14,7 +14,7 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, PageBreak
 from pypdf import PdfReader
 
 
@@ -31,20 +31,47 @@ def font_path():
     raise FileNotFoundError("A CJK font is required to create the PDF")
 
 
-def build(path, title, blocks):
+def page_frame(canvas, doc):
+    canvas.saveState()
+    width, height = A4
+    canvas.setStrokeColorRGB(0.15, 0.15, 0.15)
+    canvas.setLineWidth(0.45)
+    canvas.line(16*mm, height-12*mm, width-16*mm, height-12*mm)
+    canvas.setFont("ExamCJK", 8)
+    canvas.drawString(16*mm, height-9*mm, "Exam Sprint Pro · 期末冲刺")
+    canvas.drawRightString(width-16*mm, 9*mm, f"第 {doc.page} 页")
+    canvas.line(16*mm, 12*mm, width-16*mm, 12*mm)
+    canvas.restoreState()
+
+
+def build(path, title, blocks, kind="report", course="课程"):
     pdfmetrics.registerFont(TTFont("ExamCJK", str(font_path())))
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("ExamTitle", parent=styles["Title"], fontName="ExamCJK", alignment=TA_CENTER, fontSize=18, leading=24, spaceAfter=12)
-    body = ParagraphStyle("ExamBody", parent=styles["BodyText"], fontName="ExamCJK", fontSize=10.5, leading=17, spaceAfter=7)
-    heading = ParagraphStyle("ExamHeading", parent=body, fontSize=13, leading=20, spaceBefore=10, textColor="#17365D")
+    title_style = ParagraphStyle("ExamTitle", parent=styles["Title"], fontName="ExamCJK", alignment=TA_CENTER, fontSize=17 if kind != "report" else 18, leading=23, spaceAfter=8, textColor="#000000")
+    body = ParagraphStyle("ExamBody", parent=styles["BodyText"], fontName="ExamCJK", fontSize=10.5, leading=17, spaceAfter=7, textColor="#000000")
+    heading = ParagraphStyle("ExamHeading", parent=body, fontSize=12.5, leading=19, spaceBefore=10, spaceAfter=5, textColor="#000000", borderPadding=(2, 0, 2, 5), borderWidth=0, borderColor="#000000")
+    question = ParagraphStyle("ExamQuestion", parent=body, fontSize=11, leading=19, spaceAfter=5, firstLineIndent=0)
+    answer = ParagraphStyle("ExamAnswer", parent=body, fontSize=10.5, leading=18, spaceAfter=8)
     story = [Paragraph(title, title_style)]
+    if kind == "exercise":
+        info = Table([[f"姓名：________________", f"班级：________________", f"学号：________________"], [f"考试用时：________ 分钟", f"满分：________ 分", "请在答题区域内作答"]], colWidths=[58*mm, 50*mm, 58*mm])
+        info.setStyle(TableStyle([("FONTNAME", (0,0), (-1,-1), "ExamCJK"), ("FONTSIZE", (0,0), (-1,-1), 9), ("LINEBELOW", (0,0), (-1,0), .4, "black"), ("BOTTOMPADDING", (0,0), (-1,-1), 4), ("TOPPADDING", (0,0), (-1,-1), 4)]))
+        story += [info, Spacer(1, 5), HRFlowable(width="100%", thickness=.8, color="black"), Spacer(1, 5)]
+    elif kind == "answer":
+        story += [Paragraph("参考答案、评分点与自评说明", heading), HRFlowable(width="100%", thickness=.8, color="black"), Spacer(1, 5)]
     for block in blocks:
         text = str(block).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         if text.startswith("## "):
             story.append(Paragraph(text[3:], heading))
+            if kind == "exercise":
+                story.append(HRFlowable(width="100%", thickness=.35, color="black", spaceBefore=0, spaceAfter=4))
         else:
-            story.append(Paragraph(text, body))
-    SimpleDocTemplate(str(path), pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=16*mm, bottomMargin=16*mm, title=title, author="Exam Sprint Pro").build(story)
+            style = question if kind == "exercise" else answer if kind == "answer" else body
+            story.append(Paragraph(text, style))
+            if kind == "exercise" and not text.startswith("终测"):
+                story.append(Spacer(1, 13))
+    doc = SimpleDocTemplate(str(path), pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=18*mm, bottomMargin=17*mm, title=title, author="Exam Sprint Pro")
+    doc.build(story, onFirstPage=page_frame, onLaterPages=page_frame)
 
 
 def validate(path, required):
@@ -68,9 +95,9 @@ def main():
     analysis = out / f"{course}-考点分析.pdf"
     exercises = out / f"{course}-习题册.pdf"
     answers = out / f"{course}-答案册.pdf"
-    build(analysis, f"{course}｜总结性考点分析", data["analysis"])
-    build(exercises, f"{course}｜习题册", data["exercises"])
-    build(answers, f"{course}｜答案册与自评", data["answers"])
+    build(analysis, f"{course}｜总结性考点分析", data["analysis"], "report", course)
+    build(exercises, f"{course}｜习题册", data["exercises"], "exercise", course)
+    build(answers, f"{course}｜答案册与自评", data["answers"], "answer", course)
     a = validate(analysis, data.get("analysis_required", [course]))
     e = validate(exercises, data.get("exercise_required", [course]))
     r = validate(answers, data.get("answer_required", [course]))

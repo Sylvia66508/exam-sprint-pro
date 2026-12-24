@@ -37,9 +37,6 @@ def page_frame(canvas, doc):
     canvas.saveState()
     width, height = A4
     canvas.drawRightString(width-16*mm, 9*mm, f"第 {doc.page} 页")
-    canvas.setStrokeColorRGB(0.15, 0.15, 0.15)
-    canvas.setLineWidth(0.45)
-    canvas.line(16*mm, 12*mm, width-16*mm, 12*mm)
     canvas.restoreState()
 
 
@@ -53,17 +50,15 @@ def build(path, title, blocks, kind="report", course="课程"):
     answer = ParagraphStyle("ExamAnswer", parent=body, fontSize=10.5, leading=18, spaceAfter=8)
     story = [Paragraph(title, title_style)]
     if kind == "exercise":
-        info = Table([[f"姓名：________________", f"班级：________________", f"学号：________________"], [f"考试用时：________ 分钟", f"满分：________ 分", "请在答题区域内作答"]], colWidths=[58*mm, 50*mm, 58*mm])
-        info.setStyle(TableStyle([("FONTNAME", (0,0), (-1,-1), "ExamCJK"), ("FONTSIZE", (0,0), (-1,-1), 9), ("LINEBELOW", (0,0), (-1,0), .4, "black"), ("BOTTOMPADDING", (0,0), (-1,-1), 4), ("TOPPADDING", (0,0), (-1,-1), 4)]))
-        story += [info, Spacer(1, 5), HRFlowable(width="100%", thickness=.8, color="black"), Spacer(1, 5)]
+        info = Table([["姓名：", "班级：", "学号："], ["考试用时：      分钟", "满分：      分", ""]], colWidths=[58*mm, 50*mm, 58*mm])
+        info.setStyle(TableStyle([("FONTNAME", (0,0), (-1,-1), "ExamCJK"), ("FONTSIZE", (0,0), (-1,-1), 9), ("BOTTOMPADDING", (0,0), (-1,-1), 4), ("TOPPADDING", (0,0), (-1,-1), 4)]))
+        story += [info, Spacer(1, 7)]
     elif kind == "answer":
-        story += [Paragraph("参考答案、评分点与自评说明", heading), HRFlowable(width="100%", thickness=.8, color="black"), Spacer(1, 5)]
+        story += [Paragraph("参考答案、评分点与自评说明", heading), Spacer(1, 5)]
     for block in blocks:
         text = str(block).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         if text.startswith("## "):
             story.append(Paragraph(text[3:], heading))
-            if kind == "exercise":
-                story.append(HRFlowable(width="100%", thickness=.35, color="black", spaceBefore=0, spaceAfter=4))
         else:
             style = question if kind == "exercise" else answer if kind == "answer" else body
             story.append(Paragraph(text, style))
